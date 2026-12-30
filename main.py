@@ -26,7 +26,7 @@ app.include_router(chatbot.router)
 app.include_router(orders.router)
 
 # Serve uploaded files statistically
-from fastapi.staticfiles import StaticFiles
+from fastapi.staticfiles import StaticFiles 
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 # Serve Frontend

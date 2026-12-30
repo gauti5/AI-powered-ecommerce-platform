@@ -20,7 +20,7 @@ router=APIRouter(prefix="/chat", tags=['Chatbot'])
 
 class StoreDeps(BaseModel):
     """Holds the list of products found during this run"""
-    found_products=List[Dict[str, Any]]=[]
+    found_products: List[Dict[str, Any]] = []
     
     class Config:
         arbitrary_types_allowed=True

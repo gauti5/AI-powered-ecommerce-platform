@@ -1,48 +1,49 @@
-# Product Management routes including addition, deletion, retrieval, updating and deletion.
-
-from fastapi import APIRouter, HTTPException, Form, File, UploadFile
-from backend.database import products_collection
-from backend.models import Product
-import base64 # for encoding images
+"""
+Product management routes including addition, retrieval, updating, and deletion.
+"""
+from fastapi import APIRouter, UploadFile, File, Form, HTTPException
+from ..models import Product
+from ..database import products_collection
+import base64
 from bson import ObjectId
 
-router=APIRouter(prefix="/products", tags=["Products"])
+router = APIRouter(prefix="/products", tags=["Products"])
 
 @router.post("")
 async def add_product(
-    name: str=Form(...),
-    description: str=Form(...),
-    category: str=Form(...),
-    price: int=Form(...),
-    size: str=Form("M,L"),
-    color: str=Form("Black"),
-    image: UploadFile=File(...),
+    name: str = Form(...),
+    description: str = Form(...),
+    price: int = Form(...),
+    category: str = Form(...),
+    size: str = Form("M,L"),
+    color: str = Form("Black"),
+    image: UploadFile = File(...),
 ):
-    """Add a new product to the store with an image upload.
-    The image is stored as base64 string in MongoDB"""
-    
-    # Read image file and convert to base64
-    image_data=await image.read()
-    base64_image=base64.b64encode(image_data).decode('utf-8')
-    
+    """
+    Add a new product to the store with an image upload.
+    The image is stored as base64 string in MongoDB.
+    """
+    # Read image file and convert to Base64
+    image_data = await image.read()
+    base64_image = base64.b64encode(image_data).decode("utf-8")
+
     # Determine content type
-    content_type=image.content_type or 'image/jpeg'
-    
+    content_type = image.content_type or "image/jpeg"
+
     # Create product document and insert into database
-    product={
+    product = {
         "name": name,
         "description": description,
         "price": price,
         "category": category,
-        "price": price,
         "size": size.split(","),
         "color": color.split(","),
         "image_data": base64_image,
         "image_content_type": content_type,
     }
-    
     products_collection.insert_one(product)
     return {"message": "Product added successfully"}
+
 
 @router.get("")
 def get_products(category: str = "", min_price: int = None, max_price: int = None):
@@ -257,8 +258,3 @@ async def update_product(
         raise HTTPException(status_code=404, detail="Product not found")
 
     return {"message": "Product updated successfully"}
-    
-    
-    
-    
-

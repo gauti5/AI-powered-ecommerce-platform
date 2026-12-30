@@ -4,7 +4,7 @@ from fastapi import APIRouter
 from backend.database import orders_collection
 from backend.models import Order
 
-router=APIRouter(prefix="orders", tags=["Orders"])
+router=APIRouter(prefix="/orders", tags=["Orders"])
 
 @router.post("")
 def place_order(order: Order):
